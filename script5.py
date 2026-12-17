@@ -10,7 +10,10 @@ from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-# НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К БАЗЕ ДАННЫХ (укажите ваш пароль от PostgreSQL!)
+# Если сайт в облаке — берём DATABASE_URL, если на ПК — локальные настройки
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+# НАСТРОЙКИ ПОДКЛЮЧЕНИЯ К БАЗЕ ДАННЫХ
 DB_CONFIG = {
     "dbname": "concerts_db",
     "user": "postgres",
@@ -18,9 +21,11 @@ DB_CONFIG = {
     "host": "localhost",
     "port": "5432"
 }
-ADMIN_PASSWORD = "admin123"  # Можете поменять на свой пароль
+ADMIN_PASSWORD = "admin123"
 
 def get_db_connection():
+    if DATABASE_URL:
+        return psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
     return psycopg2.connect(**DB_CONFIG, cursor_factory=RealDictCursor)
 
 def make_qr_base64(text):
@@ -406,6 +411,8 @@ def delete_concert(concert_id):
     return redirect(url_for("admin_panel", message="Концерт удалён из базы данных."))
 
 
-if __name__ == "__main__":
+with app.app_context():
     init_db()
+
+if __name__ == "__main__":
     app.run(debug=True)
