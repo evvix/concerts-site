@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои билеты — Афиша концертов</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>Афиша концертов МСК и СПБ</h1>
+        <p class="subtitle">Проверка и просмотр купленных билетов</p>
+        <nav class="main-nav">
+            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('index') }}#all-concerts">Все концерты</a>
+            <a href="{{ url_for('my_tickets') }}" class="active">Мои билеты</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if message %}
+            <div class="alert-box">{{ message }}</div>
+        {% endif %}
+
+        <!-- Форма поиска по имени -->
+        <section class="hero-card" style="padding: 35px 25px; margin-bottom: 35px;">
+            <span class="badge">ЛИЧНЫЙ КАБИНЕТ</span>
+            <h2 style="font-size: 2rem;">Найти мои билеты</h2>
+            <p class="hero-desc" style="margin-bottom: 20px;">
+                Введите имя, которое вы указывали при оформлении заказа
+            </p>
+
+            <form method="POST" class="form-row" style="justify-content: center;">
+                <input type="text" name="buyer_name" placeholder="Например: Ева"
+                       value="{{ searched_name }}" required style="min-width: 260px;">
+                <button type="submit" class="btn-primary">Найти билеты</button>
+            </form>
+        </section>
+
+        <!-- Результаты поиска -->
+        {% if searched_name %}
+            <h3 class="section-title">ЗАКАЗЫ НА ИМЯ «{{ searched_name.upper() }}»</h3>
+
+            {% if orders %}
+                <div class="tickets-wallet">
+                    {% for order in orders %}
+                    <div class="ticket-item">
+                        <!-- Левая часть: информация о концерте -->
+                        <div class="ticket-left" style="flex: 1; min-width: 240px;">
+                            <span class="genre-tag">ЭЛЕКТРОННЫЙ БИЛЕТ №{{ order.id }}</span>
+                            <h4>{{ order.artist }}</h4>
+                            <p class="card-info"><strong>Площадка:</strong> {{ order.place }}</p>
+                            <p class="card-info"><strong>Категория:</strong> {{ order.ticket_type }} · <strong>Кол-во:</strong> {{ order.tickets_count }} шт.</p>
+                            <p class="card-info" style="font-size: 0.78rem; color: #887ca8; margin-top: 8px;">
+                                Оформлен: {{ order.order_date }}
+                            </p>
+                        </div>
+
+                                                <!-- Центр: QR-код билета -->
+                        <div class="ticket-qr" style="background: #ffffff; padding: 8px; border-radius: 10px; display: flex; flex-direction: column; align-items: center;">
+                            <img src="data:image/png;base64,{{ order.qr_code }}"
+                                 alt="QR-код билета" width="110" height="110" style="display: block;">
+                            <span style="color: #120d24; font-size: 0.65rem; font-weight: 800; margin-top: 4px; letter-spacing: 0.5px;">
+                                ID #{{ order.id }}
+                            </span>
+                        </div>
+
+
+                        <!-- Правая часть: цена, статус и кнопка отмены -->
+                        <div class="ticket-right">
+                            <span class="stat-label">ОПЛАЧЕНО</span>
+                            <div class="price-tag" style="font-size: 1.4rem; margin: 5px 0;">{{ order.total_price }} ₽</div>
+                            <span class="badge" style="margin-bottom: 12px; background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #a7f3d0;">
+                                АКТИВЕН
+                            </span>
+
+                            <form method="POST" action="{{ url_for('cancel_order', order_id=order.id) }}"
+                                  onsubmit="return confirm('Точно отменить заказ №{{ order.id }} и вернуть билеты в продажу?');">
+                                <input type="hidden" name="buyer_name" value="{{ searched_name }}">
+                                <button type="submit" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">
+                                    Отменить заказ
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert-box" style="background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #fca5a5;">
+                    По имени «{{ searched_name }}» активных заказов нет.
+                </div>
+            {% endif %}
+        {% endif %}
+    </main>
+
+</body>
+</html>
+
+

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ concert.artist }} — Билеты на концерт</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>Афиша концертов МСК и СПБ</h1>
+        <p class="subtitle">Карточка концерта</p>
+        <nav class="main-nav">
+            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('index') }}#all-concerts">Артисты</a>
+            <a href="{{ url_for('index') }}#all-concerts" class="active">Все концерты</a>
+            <a href="{{ url_for('my_tickets') }}">Мои билеты</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if message %}
+            <div class="alert-box">{{ message }}</div>
+        {% endif %}
+
+        <!-- Карточка деталей концерта (как на Рисунке 2) -->
+        <section class="detail-layout">
+            <div class="detail-poster">
+                <img src="{{ concert.image }}" alt="{{ concert.artist }}">
+            </div>
+
+            <div class="detail-info">
+                <span class="badge">{{ concert.genre }}</span>
+                <h2>{{ concert.artist }}</h2>
+                <p class="tour-name">{{ concert.tour }}</p>
+
+                <div class="meta-list">
+                    <p><strong>Когда:</strong> {{ concert.date }}</p>
+                    <p><strong>Где:</strong> {{ concert.place }}</p>
+                    <p><strong>Возраст:</strong> {{ concert.age }}</p>
+                </div>
+
+                <p class="detail-desc">«{{ concert.tour }}» — {{ concert.description }}</p>
+
+                <!-- Счетчики цены и остатка билетов -->
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="stat-value">от {{ min_price }} ₽</span>
+                        <span class="stat-label">ЦЕНА БИЛЕТА</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ tickets_left }}</span>
+                        <span class="stat-label">БИЛЕТОВ В ПРОДАЖЕ</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ concert.total_tickets }}</span>
+                        <span class="stat-label">ВСЕГО БИЛЕТОВ</span>
+                    </div>
+                </div>
+
+                <!-- Категории билетов -->
+                <h4 class="cat-title">Категории билетов</h4>
+                <div class="categories-list">
+                    {% for t in concert.tickets %}
+                    <div class="category-row">
+                        <div>
+                            <div class="cat-name">{{ t.name }}</div>
+                            <div class="cat-desc">{{ t.desc }}</div>
+                        </div>
+                        <div class="cat-right">
+                            <div class="cat-price">{{ t.price }} ₽</div>
+                            <div class="cat-left">осталось {{ t.left }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Форма покупки -->
+                <form method="POST" class="buy-form">
+                    <h4>Оформить заказ</h4>
+                    <div class="form-row">
+                        <input type="text" name="name" placeholder="Ваше имя" required>
+                        <select name="ticket_type">
+                            {% for t in concert.tickets %}
+                                <option value="{{ t.name }}">{{ t.name }} — {{ t.price }} ₽</option>
+                            {% endfor %}
+                        </select>
+                        <input type="number" name="count" min="1" max="10" value="1" required>
+                        <button type="submit" class="btn-primary">Купить</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель — Управление концертами</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>Панель администратора</h1>
+        <p class="subtitle">Добавление и удаление концертов в базе PostgreSQL</p>
+        <nav class="main-nav">
+            <a href="{{ url_for('index') }}">Главная</a>
+            <a href="{{ url_for('my_tickets') }}">Мои билеты</a>
+            <a href="{{ url_for('admin_panel') }}" class="active">Админка</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if message %}
+            <div class="alert-box">{{ message }}</div>
+        {% endif %}
+        {% if error %}
+            <div class="alert-box" style="background: rgba(239, 68, 68, 0.15); border-color: #ef4444; color: #fca5a5;">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- Форма добавления нового концерта -->
+        <section class="hero-card" style="text-align: left; padding: 35px;">
+            <span class="badge">НОВОЕ СОБЫТИЕ</span>
+            <h2 style="font-size: 1.8rem; margin-bottom: 20px;">Добавить новый концерт</h2>
+
+            <form method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 14px;">
+                <div class="form-row">
+                    <input type="text" name="artist" placeholder="Исполнитель (например: 3g0th2002)" required style="flex: 1;">
+                    <input type="text" name="tour" placeholder="Название тура (например: DARK TOUR)" required style="flex: 1;">
+                </div>
+
+                <div class="form-row">
+                    <input type="text" name="genre" placeholder="Жанр (например: РЭП И ХИП-ХОП)" value="РЭП И ХИП-ХОП" required style="flex: 1;">
+                    <input type="text" name="date" placeholder="Дата и время (например: 15 июля 2027, 20:00)" required style="flex: 1;">
+                    <input type="text" name="age" placeholder="Возраст (16+)" value="16+" required style="width: 90px;">
+                </div>
+
+                <input type="text" name="place" placeholder="Город и площадка (например: Москва, клуб «1930 Moscow»)" required>
+
+                <textarea name="description" rows="3" placeholder="Краткое описание концерта..." required
+                          style="background: #0d081c; border: 1px solid rgba(139, 92, 246, 0.4); color: white; padding: 12px; border-radius: 8px; font-family: inherit;"></textarea>
+
+                <div style="background: rgba(255,255,255,0.03); padding: 12px; border-radius: 8px; border: 1px dashed rgba(139, 92, 246, 0.4);">
+                    <label style="font-size: 0.85rem; color: #c4b5fd; display: block; margin-bottom: 6px;">
+                        Выберите картинку-афишу с компьютера:
+                    </label>
+                    <input type="file" name="image_file" accept="image/*" required style="color: #b4a7d6;">
+                </div>
+
+                <h4 style="margin-top: 8px; color: #c4b5fd;">Настройка категорий билетов (цена и количество)</h4>
+
+                <div class="form-row">
+                    <span style="min-width: 100px; align-self: center; font-weight: 600;">Танцпол:</span>
+                    <input type="number" name="dance_price" placeholder="Цена ₽" value="2500" required style="flex: 1;">
+                    <input type="number" name="dance_left" placeholder="Кол-во шт." value="500" required style="flex: 1;">
+                </div>
+
+                <div class="form-row">
+                    <span style="min-width: 100px; align-self: center; font-weight: 600;">Фан-зона:</span>
+                    <input type="number" name="fan_price" placeholder="Цена ₽" value="3800" required style="flex: 1;">
+                    <input type="number" name="fan_left" placeholder="Кол-во шт." value="100" required style="flex: 1;">
+                </div>
+
+                <div class="form-row">
+                    <span style="min-width: 100px; align-self: center; font-weight: 600;">VIP-ложа:</span>
+                    <input type="number" name="vip_price" placeholder="Цена ₽" value="6000" required style="flex: 1;">
+                    <input type="number" name="vip_left" placeholder="Кол-во шт." value="25" required style="flex: 1;">
+                </div>
+
+                <div class="form-row" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                    <input type="password" name="admin_password" placeholder="Пароль администратора (admin123)" required style="flex: 1;">
+                    <button type="submit" class="btn-primary">Опубликовать концерт</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Список текущих концертов с кнопкой удаления -->
+        <h3 class="section-title">УПРАВЛЕНИЕ ТЕКУЩИМИ КОНЦЕРТАМИ</h3>
+        <div class="tickets-wallet">
+            {% for c in concerts %}
+            <div class="ticket-item">
+                <div class="ticket-left">
+                    <span class="genre-tag">ID #{{ c.id }} · {{ c.genre }}</span>
+                    <h4>{{ c.artist }} — {{ c.tour }}</h4>
+                    <p class="card-info">{{ c.date }} · {{ c.place }}</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('delete_concert', concert_id=c.id) }}" class="form-row"
+                      onsubmit="return confirm('Удалить концерт «{{ c.artist }}» навсегда?');">
+                    <input type="password" name="admin_password" placeholder="Пароль" required style="width: 130px;">
+                    <button type="submit" style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                        Удалить
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+</body>
+</html>

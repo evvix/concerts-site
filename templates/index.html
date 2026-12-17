@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Афиша концертов — МСК и СПБ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="site-header">
+        <h1>Афиша концертов МСК и СПБ</h1>
+        <p class="subtitle">Ближайшие концерты и покупка билетов онлайн</p>
+        <nav class="main-nav">
+            <a href="{{ url_for('index') }}" class="active">Главная</a>
+            <a href="#all-concerts">Артисты</a>
+            <a href="#all-concerts">Все концерты</a>
+            <a href="#all-concerts">Площадки</a>
+            <a href="{{ url_for('my_tickets') }}">Мои билеты</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- Главный баннер "Ближайший концерт" (как на Рисунке 1) -->
+        <section class="hero-card">
+            <span class="badge">БЛИЖАЙШИЙ КОНЦЕРТ</span>
+            <h2>{{ featured.artist }}</h2>
+            <p class="hero-meta">{{ featured.date }} · {{ featured.place }}</p>
+            <p class="hero-desc">{{ featured.description }}</p>
+
+            <div class="hero-buttons">
+                <a href="{{ url_for('concert_detail', concert_id=featured.id) }}" class="btn-primary">
+                    Выбрать билеты — от {{ featured.tickets[0].price }} ₽
+                </a>
+                <a href="{{ url_for('concert_detail', concert_id=featured.id) }}" class="btn-secondary">
+                    Подробнее о концерте
+                </a>
+            </div>
+        </section>
+
+        <!-- Секция "Ближайшие концерты" -->
+        <h3 class="section-title" id="all-concerts">БЛИЖАЙШИЕ КОНЦЕРТЫ</h3>
+
+        <section class="concerts-grid">
+            {% for concert in concerts %}
+            <div class="concert-card">
+                <img src="{{ concert.image }}" alt="{{ concert.artist }}" class="card-img">
+                <div class="card-body">
+                    <span class="genre-tag">{{ concert.genre }}</span>
+                    <h4>{{ concert.artist }}</h4>
+                    <p class="card-info"><strong>Когда:</strong> {{ concert.date }}</p>
+                    <p class="card-info"><strong>Где:</strong> {{ concert.place }}</p>
+                    <div class="card-footer">
+                        <span class="price-tag">от {{ concert.tickets[0].price }} ₽</span>
+                        <a href="{{ url_for('concert_detail', concert_id=concert.id) }}" class="btn-small">Купить билет</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </section>
+    </main>
+
+</body>
+</html>
